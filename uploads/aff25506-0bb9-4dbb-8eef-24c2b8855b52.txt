@@ -1,0 +1,7 @@
+Introduction to RAG
+
+Retrieval-Augmented Generation (RAG) combines information retrieval with large language models.
+
+A RAG application stores documents, converts their content into chunks, generates embeddings, and retrieves relevant information when a user asks a question.
+
+Amazon Bedrock provides foundation models that can generate responses using the retrieved context.

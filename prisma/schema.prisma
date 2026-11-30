@@ -1,0 +1,36 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model Document {
+  id          String          @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  filename    String          @db.VarChar(255)
+  mimeType    String?         @map("mime_type") @db.VarChar(100)
+  status      String          @default("PENDING") @db.VarChar(30)
+  storagePath String?         @map("storage_path") @db.VarChar(500)
+  createdAt   DateTime?       @default(now()) @map("created_at") @db.Timestamp(6)
+  chunks      DocumentChunk[]
+
+  @@map("documents")
+}
+
+model DocumentChunk {
+  id         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  documentId String    @map("document_id") @db.Uuid
+  chunkIndex Int       @map("chunk_index")
+  content    String
+  embedding  Unsupported("vector(1024)")?
+  metadata   Json?     @default("{}")
+  createdAt  DateTime? @default(now()) @map("created_at") @db.Timestamp(6)
+
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@unique([documentId, chunkIndex])
+  @@index([documentId], map: "idx_document_chunks_document_id")
+  @@map("document_chunks")
+}
